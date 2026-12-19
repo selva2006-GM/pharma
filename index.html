@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -79,7 +77,4 @@ let t='<tr><th class="axis">Actual ↓ / Predicted →</th>'+d.labels.map(x=>'<t
 document.getElementById("recallBars").innerHTML=d.labels.map((x,i)=>'<div class="barrow"><span>'+x+'</span><div class="track"><div class="fill" style="width:'+(c.rs[i]*100)+'%"></div></div><strong>'+(c.rs[i]*100).toFixed(1)+'%</strong></div>').join('')}
 document.getElementById("gene").addEventListener("change",render);render();
 </script>
-</body></html>'''
-path = Path("/mnt/data/medi_match_model_evaluation.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created: {path}")
+</body></html>
