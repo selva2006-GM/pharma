@@ -1,0 +1,85 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDI-MATCH AI | Model Evaluation</title>
+<style>
+:root{--navy:#17243d;--blue:#315b91;--ink:#202b3c;--muted:#697789;--line:#e3e8ef;--bg:#f5f7fa;--white:#fff;--teal:#168477;--amber:#b7791f;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:25px max(22px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border:1px solid #7890ae;border-radius:13px;display:grid;place-items:center;font-size:25px;color:#a9d5e3}
+.brand h1{font-size:20px;letter-spacing:2px;margin:0}.brand p{margin:1px 0 0;color:#c1ccdb;font-size:11px;letter-spacing:3px}
+.tag{border:1px solid #91a4bd;border-radius:30px;padding:6px 12px;font-size:12px;color:#e3eaf3}
+main{max-width:1160px;margin:30px auto;padding:0 22px 50px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+h2{margin:0 0 5px;font-size:27px;color:#17243d}.sub{color:var(--muted);margin:0}.notice{background:#fff7e8;border:1px solid #f0d9a9;color:#75531b;padding:12px 15px;border-radius:10px;margin:18px 0 23px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #1c2c4408}.metric-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650}.metric-value{font-size:29px;font-weight:750;color:var(--navy);margin:7px 0 1px}.metric-note{font-size:12px;color:var(--muted)}
+.section{margin-top:24px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.section h3{margin:0;font-size:18px;color:var(--navy)}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 12px #1c2c4408}
+.matrix-wrap{overflow-x:auto}.matrix{width:100%;border-collapse:separate;border-spacing:7px;min-width:530px;text-align:center}.matrix th{font-size:12px;color:var(--muted);font-weight:650;padding:8px}.matrix td{padding:17px 10px;border-radius:9px;font-size:19px;font-weight:750;background:#f0f3f7}.matrix td.diag{background:#dff2ed;color:#12695e}.matrix td.off{background:#fff0dc;color:#8b5c16}.matrix .rowhead{text-align:left;background:transparent;color:#344258;font-size:13px;padding-left:4px}.matrix .axis{text-align:left;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.green{background:#8bcdbd}.orange{background:#e9bd76}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bars{display:grid;gap:14px}.barrow{display:grid;grid-template-columns:115px 1fr 45px;align-items:center;gap:10px;font-size:13px}.track{height:9px;border-radius:10px;background:#edf0f4;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:10px}.barrow strong{text-align:right;color:#344258}
+table.simple{width:100%;border-collapse:collapse;font-size:13px}table.simple th,table.simple td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left}table.simple th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}table.simple tr:last-child td{border:0}
+select{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:white;color:var(--ink);font:inherit}.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}main{padding:0 14px 35px}.panel{padding:14px}.metric-value{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⌬</div><div><h1>MEDI-MATCH AI</h1><p>YOUR DNA, YOUR DRUG</p></div></div>
+  <div class="tag">MODEL EVALUATION DASHBOARD</div>
+</header>
+<main>
+  <div class="intro"><div><h2>Model performance overview</h2><p class="sub">A clear view of how a pharmacogenomic classification model may be evaluated.</p></div><div class="tag" style="color:#315b91;border-color:#b8c9dc">Demonstration data</div></div>
+  <div class="notice"><strong>Educational demonstration only.</strong> All values on this page are illustrative sample numbers, not results from a trained or clinically validated MEDI-MATCH AI model. Do not use them to guide treatment.</div>
+  <div class="grid">
+    <div class="card"><div class="metric-label">Accuracy</div><div class="metric-value" id="accuracy">86.1%</div><div class="metric-note">Overall correct classifications</div></div>
+    <div class="card"><div class="metric-label">Macro precision</div><div class="metric-value" id="precision">86.1%</div><div class="metric-note">Average precision across classes</div></div>
+    <div class="card"><div class="metric-label">Macro recall</div><div class="metric-value" id="recall">86.1%</div><div class="metric-note">Average class sensitivity</div></div>
+    <div class="card"><div class="metric-label">Macro F1-score</div><div class="metric-value" id="f1">86.1%</div><div class="metric-note">Balance of precision and recall</div></div>
+  </div>
+  <section class="section">
+    <div class="section-head"><h3>Confusion matrix</h3><label style="font-size:13px;color:#697789">Example gene: <select id="gene"><option>CYP2C19</option><option>CYP2D6</option><option>TPMT</option></select></label></div>
+    <div class="panel">
+      <p class="sub" style="font-size:13px;margin:0 0 12px">Rows show the actual class; columns show the model-predicted class.</p>
+      <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+      <div class="legend"><span><i class="dot green"></i>Correct classification (diagonal)</span><span><i class="dot orange"></i>Misclassification (off-diagonal)</span></div>
+    </div>
+  </section>
+  <section class="section two">
+    <div class="panel"><div class="section-head"><h3>Class-wise recall</h3></div><div class="bars" id="recallBars"></div></div>
+    <div class="panel"><div class="section-head"><h3>How to read the metrics</h3></div>
+      <table class="simple"><tr><td><strong>Accuracy</strong></td><td>Correct predictions ÷ all predictions.</td></tr><tr><td><strong>Precision</strong></td><td>Of predicted class members, how many were correct?</td></tr><tr><td><strong>Recall</strong></td><td>Of actual class members, how many were found?</td></tr><tr><td><strong>F1-score</strong></td><td>Harmonic mean of precision and recall.</td></tr><tr><td><strong>Specificity</strong></td><td>How well the model identifies other classes as not belonging to a given class.</td></tr><tr><td><strong>ROC-AUC</strong></td><td>Class-separation ability, commonly calculated one-vs-rest for multiclass tasks.</td></tr></table>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h3>Evaluation checklist</h3></div>
+    <div class="panel">
+      <table class="simple"><thead><tr><th>Evaluation area</th><th>What to report</th><th>Why it matters</th></tr></thead><tbody>
+      <tr><td>Class performance</td><td>Precision, recall, F1 per class</td><td>Shows whether a less common phenotype is being missed.</td></tr>
+      <tr><td>Overall performance</td><td>Accuracy and macro F1</td><td>Summarizes performance without hiding class imbalance.</td></tr>
+      <tr><td>Probability quality</td><td>Calibration / Brier score</td><td>Checks whether predicted probabilities are meaningful.</td></tr>
+      <tr><td>Independent testing</td><td>External validation</td><td>Tests generalization beyond the training cohort.</td></tr>
+      <tr><td>Clinical interpretation</td><td>Concordance with curated guideline interpretation</td><td>Checks whether outputs align with reviewed pharmacogenomic guidance.</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <p class="foot">MEDI-MATCH AI · Educational prototype · Not a clinical recommendation</p>
+</main>
+<script>
+const datasets={
+ CYP2C19:{labels:["Normal","Intermediate","Poor"],m:[[80,10,2],[8,75,7],[1,5,82]]},
+ CYP2D6:{labels:["Normal","Intermediate","Poor"],m:[[74,12,4],[9,70,11],[3,8,77]]},
+ TPMT:{labels:["Normal","Intermediate","Poor"],m:[[84,7,1],[6,78,6],[1,4,83]]}
+};
+function calc(m){let n=m.length,total=0,correct=0,ps=[],rs=[],fs=[];for(let i=0;i<n;i++){let row=m[i].reduce((a,b)=>a+b,0),col=m.reduce((a,r)=>a+r[i],0),tp=m[i][i],p=col?tp/col:0,r=row?tp/row:0;total+=row;correct+=tp;ps.push(p);rs.push(r);fs.push(p+r?2*p*r/(p+r):0)}return{acc:correct/total, p:ps.reduce((a,b)=>a+b,0)/n,r:rs.reduce((a,b)=>a+b,0)/n,f:fs.reduce((a,b)=>a+b,0)/n,rs}}
+function render(){let d=datasets[document.getElementById("gene").value],m=d.m,c=calc(m);document.getElementById("accuracy").textContent=(c.acc*100).toFixed(1)+"%";document.getElementById("precision").textContent=(c.p*100).toFixed(1)+"%";document.getElementById("recall").textContent=(c.r*100).toFixed(1)+"%";document.getElementById("f1").textContent=(c.f*100).toFixed(1)+"%";
+let t='<tr><th class="axis">Actual ↓ / Predicted →</th>'+d.labels.map(x=>'<th>'+x+'</th>').join('')+'</tr>';m.forEach((row,i)=>{t+='<tr><th class="rowhead">'+d.labels[i]+'</th>'+row.map((v,j)=>'<td class="'+(i===j?'diag':'off')+'">'+v+'</td>').join('')+'</tr>'});document.getElementById("matrix").innerHTML=t;
+document.getElementById("recallBars").innerHTML=d.labels.map((x,i)=>'<div class="barrow"><span>'+x+'</span><div class="track"><div class="fill" style="width:'+(c.rs[i]*100)+'%"></div></div><strong>'+(c.rs[i]*100).toFixed(1)+'%</strong></div>').join('')}
+document.getElementById("gene").addEventListener("change",render);render();
+</script>
+</body></html>'''
+path = Path("/mnt/data/medi_match_model_evaluation.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path}")
